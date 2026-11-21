@@ -1,0 +1,46 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: grab;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-tab);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.title {
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.due {
+  font: var(--type-caption);
+  color: var(--color-text-muted);
+}
+
+.overdue {
+  color: var(--color-danger);
+  font-weight: 600;
+}

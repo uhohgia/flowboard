@@ -1,0 +1,79 @@
+import { useState, type FormEvent } from 'react'
+import { PRIORITIES, type CardData, type CardInput, type Priority } from '../types'
+import { Button, Field, Input, Modal, Select, Textarea } from './ui'
+import styles from './CardModal.module.css'
+
+interface Props {
+  /** Card being edited, or null when creating a new one. */
+  card: CardData | null
+  onSave: (input: CardInput) => void
+  onDelete?: (id: string) => void
+  onClose: () => void
+}
+
+export function CardModal({ card, onSave, onDelete, onClose }: Props) {
+  const [title, setTitle] = useState(card?.title ?? '')
+  const [description, setDescription] = useState(card?.description ?? '')
+  const [priority, setPriority] = useState<Priority>(card?.priority ?? 'Medium')
+  const [dueDate, setDueDate] = useState(card?.dueDate ?? '')
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    onSave({ title: title.trim(), description: description.trim(), priority, dueDate })
+  }
+
+  return (
+    <Modal title={card ? 'Edit card' : 'New card'} size="md" showClose onClose={onClose}>
+      <form className={styles.form} onSubmit={submit}>
+        <Field label="Name">
+          <Input
+            autoFocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter card name..."
+            required
+            maxLength={120}
+          />
+        </Field>
+        <Field label="Description" labelStyle="caps">
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add a description..."
+            maxLength={2000}
+          />
+        </Field>
+        <div className={styles.pair}>
+          <Field label="Priority" labelStyle="caps">
+            <Select compact value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+              {PRIORITIES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Due Date" labelStyle="caps">
+            <Input compact type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+          </Field>
+        </div>
+
+        <div className={styles.footer}>
+          {card && onDelete ? (
+            <Button variant="danger-text" onClick={() => onDelete(card.id)}>
+              Delete card
+            </Button>
+          ) : (
+            <span />
+          )}
+          <div className={styles.actions}>
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit">Save</Button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  )
+}

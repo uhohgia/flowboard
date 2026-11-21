@@ -1,0 +1,24 @@
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font: var(--type-overline);
+  letter-spacing: 0;
+}
+
+.high {
+  color: var(--color-priority-high);
+  background: var(--color-priority-high-bg);
+}
+.medium {
+  color: var(--color-priority-medium);
+  background: var(--color-priority-medium-bg);
+}
+.low {
+  color: var(--color-priority-low);
+  background: var(--color-priority-low-bg);
+}
+.neutral {
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+}

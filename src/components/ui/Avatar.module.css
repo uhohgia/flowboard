@@ -1,0 +1,12 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-avatar);
+  color: var(--color-on-primary);
+  font: var(--type-overline);
+  letter-spacing: 0;
+}

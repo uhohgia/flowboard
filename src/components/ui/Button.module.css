@@ -1,0 +1,78 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.full {
+  width: 100%;
+}
+
+/* Filled action — Sign in, Save, Create, New Board */
+.primary {
+  min-height: 44px;
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--type-body-strong);
+  letter-spacing: var(--tracking-base);
+}
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+/* Text-only action with button sizing — Cancel, Sign out */
+.ghost {
+  min-height: 44px;
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: var(--type-body-strong);
+  letter-spacing: var(--tracking-base);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+
+/* Destructive text action — Delete card */
+.danger-text {
+  color: var(--color-danger);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-sm);
+}
+.danger-text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Quiet inline action — Add card */
+.subtle {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--color-text-muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-sm);
+}
+.subtle:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+/* Inline link — Forgot password? */
+.link {
+  color: var(--color-primary);
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+}
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+}

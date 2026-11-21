@@ -1,0 +1,112 @@
+import { supabase } from './supabase'
+import type { Board, CardData, CardInput, Priority, Status } from './types'
+
+interface BoardRow {
+  id: string
+  name: string
+  created_at: string
+}
+
+interface CardRow {
+  id: string
+  board_id: string
+  title: string
+  description: string
+  priority: Priority
+  due_date: string
+  status: Status
+  position: number
+}
+
+const BOARD_COLS = 'id, name, created_at'
+const CARD_COLS = 'id, board_id, title, description, priority, due_date, status, position'
+
+const boardFromRow = (r: BoardRow): Board => ({ id: r.id, name: r.name, createdAt: r.created_at })
+
+const cardFromRow = (r: CardRow): CardData => ({
+  id: r.id,
+  boardId: r.board_id,
+  title: r.title,
+  description: r.description,
+  priority: r.priority,
+  dueDate: r.due_date,
+  status: r.status,
+  position: r.position,
+})
+
+const cardToRow = (c: CardData): CardRow => ({
+  id: c.id,
+  board_id: c.boardId,
+  title: c.title,
+  description: c.description,
+  priority: c.priority,
+  due_date: c.dueDate,
+  status: c.status,
+  position: c.position,
+})
+
+function check(error: { message: string } | null): void {
+  if (error) throw new Error(error.message)
+}
+
+// ── Boards ────────────────────────────────────────────────
+
+export async function fetchBoards(): Promise<Board[]> {
+  const { data, error } = await supabase.from('boards').select(BOARD_COLS).order('created_at', { ascending: false })
+  check(error)
+  return (data as BoardRow[]).map(boardFromRow)
+}
+
+/** Returns null when the board doesn't exist or isn't visible to the current user. */
+export async function fetchBoard(id: string): Promise<Board | null> {
+  const { data, error } = await supabase.from('boards').select(BOARD_COLS).eq('id', id).maybeSingle()
+  check(error)
+  return data ? boardFromRow(data as BoardRow) : null
+}
+
+export async function createBoard(name: string): Promise<Board> {
+  const { data, error } = await supabase.from('boards').insert({ name }).select(BOARD_COLS).single()
+  check(error)
+  return boardFromRow(data as BoardRow)
+}
+
+// ── Cards ─────────────────────────────────────────────────
+
+export async function fetchCards(boardId: string): Promise<CardData[]> {
+  const { data, error } = await supabase
+    .from('cards')
+    .select(CARD_COLS)
+    .eq('board_id', boardId)
+    .order('position', { ascending: true })
+  check(error)
+  return (data as CardRow[]).map(cardFromRow)
+}
+
+/** Insert a card (also used to restore a deleted card with its original id). */
+export async function insertCard(card: CardData): Promise<void> {
+  const { error } = await supabase.from('cards').insert(cardToRow(card))
+  check(error)
+}
+
+export async function updateCardFields(id: string, input: CardInput): Promise<void> {
+  const { error } = await supabase
+    .from('cards')
+    .update({
+      title: input.title,
+      description: input.description,
+      priority: input.priority,
+      due_date: input.dueDate,
+    })
+    .eq('id', id)
+  check(error)
+}
+
+export async function moveCard(id: string, status: Status, position: number): Promise<void> {
+  const { error } = await supabase.from('cards').update({ status, position }).eq('id', id)
+  check(error)
+}
+
+export async function deleteCard(id: string): Promise<void> {
+  const { error } = await supabase.from('cards').delete().eq('id', id)
+  check(error)
+}

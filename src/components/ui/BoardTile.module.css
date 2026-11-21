@@ -1,0 +1,28 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 105px;
+  padding: 25px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.tile:hover {
+  box-shadow: var(--shadow-tab);
+}
+
+.title {
+  font: var(--type-subheading);
+  line-height: 27px;
+  letter-spacing: var(--tracking-lg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+  color: var(--color-text-muted);
+}

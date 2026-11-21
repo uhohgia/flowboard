@@ -1,0 +1,80 @@
+/*
+ * FlowBoard design tokens — extracted from the FlowBoard Figma file.
+ * Components must reference these variables, never raw values.
+ */
+:root {
+  /* ── Color ─────────────────────────────── */
+  --color-primary: #0369a1;
+  --color-primary-hover: #075985;
+  --color-on-primary: #ffffff;
+
+  --color-text: #0a0a0a;
+  --color-text-muted: #717182;
+
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f3f4f6; /* columns, tab track, auth backdrop */
+  --color-page: #f9fafb; /* dashboard backdrop */
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-input-focus: #e0e7ff;
+  --color-overlay: rgba(0, 0, 0, 0.5);
+
+  --color-danger: #d4183d;
+  --color-danger-bg: #fee2e2;
+  --color-success: #047857;
+  --color-avatar: #6366f1;
+
+  --color-priority-high: #b91c1c;
+  --color-priority-high-bg: #fee2e2;
+  --color-priority-medium: #b45309;
+  --color-priority-medium-bg: #fef3c7;
+  --color-priority-low: #047857;
+  --color-priority-low-bg: #d1fae5;
+
+  /* ── Typography ────────────────────────── */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* font shorthand: weight size/line-height family */
+  --type-title: 600 24px/32px var(--font-sans);
+  --type-heading: 500 24px/32px var(--font-sans);
+  --type-subheading: 500 18px/28px var(--font-sans);
+  --type-body: 400 16px/24px var(--font-sans);
+  --type-body-strong: 500 16px/24px var(--font-sans);
+  --type-label: 500 14px/20px var(--font-sans);
+  --type-small: 400 14px/20px var(--font-sans);
+  --type-caption: 400 12px/16px var(--font-sans);
+  --type-overline: 500 12px/16px var(--font-sans);
+
+  --tracking-xl: 0.0703px; /* 24px */
+  --tracking-lg: -0.4395px; /* 18px */
+  --tracking-base: -0.3125px; /* 16px */
+  --tracking-sm: -0.1504px; /* 14px */
+  --tracking-overline: 0.3px;
+
+  /* ── Spacing ───────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ── Radius ────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* ── Elevation ─────────────────────────── */
+  --shadow-tab: 0 1px 1.5px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 10px 7.5px rgba(0, 0, 0, 0.1), 0 4px 3px rgba(0, 0, 0, 0.1);
+  --shadow-modal: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+
+  /* ── Layout ────────────────────────────── */
+  --navbar-height: 65px;
+  --content-max-width: 1280px;
+  --z-modal: 10;
+  --z-toast: 20;
+
+  color-scheme: light;
+}

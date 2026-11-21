@@ -1,0 +1,18 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 34px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.text {
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
