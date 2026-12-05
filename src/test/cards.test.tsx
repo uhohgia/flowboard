@@ -42,6 +42,24 @@ describe('creating cards', () => {
     expect(db.writes).toEqual([])
   })
 
+  it.each(['new', 'existing'])('rejects a name made only of spaces on the form for the %s card', async (kind) => {
+    const { user } = await renderBoard()
+    await user.click(kind === 'new' ? within(column('todo')).getByRole('button', { name: 'Add card' }) : button('Edit Alpha'))
+    const name = screen.getByLabelText<HTMLInputElement>('Name')
+    await user.clear(name)
+    await user.type(name, '   ')
+    if (kind === 'new') await user.type(screen.getByLabelText('Due Date'), '2099-02-03')
+    await user.click(button('Save'))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(name.validationMessage).toBe('Enter a name, not just spaces.')
+    expect(db.writes).toEqual([])
+
+    await user.type(name, 'Real name')
+    expect(name.validationMessage).toBe('')
+    await user.click(button('Save'))
+    await waitFor(() => expect(db.writes).toHaveLength(1))
+  })
+
   it('creates nothing when cancelled', async () => {
     const { user } = await renderBoard()
     await user.click(within(column('todo')).getByRole('button', { name: 'Add card' }))

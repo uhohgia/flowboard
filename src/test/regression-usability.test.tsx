@@ -68,6 +68,17 @@ describe('failures are visible and recoverable', () => {
   })
 })
 
+describe('board names', () => {
+  it('cannot be only spaces', async () => {
+    const user = userEvent.setup()
+    render(<Dashboard />)
+    await user.click(button('New Board'))
+    await user.type(screen.getByLabelText('Board name'), '   {Enter}')
+    expect(button('Create')).toBeDisabled()
+    expect(db.writes).toEqual([])
+  })
+})
+
 describe('unsaved changes', () => {
   it.each(['{Escape}', 'close button'])('asks before discarding on %s', async (how) => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
