@@ -24,7 +24,7 @@ export type CardInput = Pick<CardData, 'title' | 'description' | 'priority' | 'd
 export const COLUMNS: { id: Status; label: string }[] = [
   { id: 'todo', label: 'To Do' },
   { id: 'in-progress', label: 'In Progress' },
-  { id: 'done', label: 'Done' },
+  { id: 'done', label: 'Archive' }, // cards marked done live here
 ]
 
 export const PRIORITIES: Priority[] = ['High', 'Medium', 'Low']

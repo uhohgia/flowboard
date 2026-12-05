@@ -1,7 +1,9 @@
-import type { DragEvent, KeyboardEvent } from 'react'
-import type { CardData } from '../types'
+import { useState, type DragEvent, type KeyboardEvent } from 'react'
+import type { CardData, Status } from '../types'
 import { cx } from '../lib/cx'
-import { formatDateOnly, todayIso } from '../lib/format'
+import { isOverdue } from '../lib/filter'
+import { formatDateOnly } from '../lib/format'
+import { CardTitle } from './CardTitle'
 import { Badge } from './ui'
 import styles from './Card.module.css'
 
@@ -9,16 +11,16 @@ interface Props {
   card: CardData
   isDragging: boolean
   onEdit: (card: CardData) => void
+  onRename: (id: string, title: string) => void
+  onSetStatus: (id: string, status: Status) => void
   onDragStart: (id: string) => void
   onDragEnd: () => void
   onDropOnCard: (targetId: string) => void
 }
 
-function isOverdue(card: CardData): boolean {
-  return card.status !== 'done' && !!card.dueDate && card.dueDate < todayIso()
-}
+export function Card({ card, isDragging, onEdit, onRename, onSetStatus, onDragStart, onDragEnd, onDropOnCard }: Props) {
+  const [renaming, setRenaming] = useState(false)
 
-export function Card({ card, isDragging, onEdit, onDragStart, onDragEnd, onDropOnCard }: Props) {
   const handleDragStart = (e: DragEvent) => {
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', card.id)
@@ -38,12 +40,15 @@ export function Card({ card, isDragging, onEdit, onDragStart, onDragEnd, onDropO
     }
   }
 
+  const overdue = isOverdue(card)
+  const archived = card.status === 'done'
+
   return (
     <article
-      className={cx(styles.card, isDragging && styles.dragging)}
-      draggable
+      className={cx(styles.card, overdue && styles.overdueCard, isDragging && styles.dragging)}
+      draggable={!renaming} // so the mouse can select text in the title input
       tabIndex={0}
-      aria-label={`Edit ${card.title}`}
+      aria-label={`Edit ${card.title}${overdue ? ' (overdue)' : ''}`}
       onClick={() => onEdit(card)}
       onKeyDown={handleKeyDown}
       onDragStart={handleDragStart}
@@ -52,11 +57,32 @@ export function Card({ card, isDragging, onEdit, onDragStart, onDragEnd, onDropO
       onDrop={handleDrop}
       data-testid={`card-${card.id}`}
     >
-      <h3 className={styles.title}>{card.title}</h3>
+      <div className={styles.header}>
+        <CardTitle
+          title={card.title}
+          editing={renaming}
+          onEditingChange={setRenaming}
+          onRename={(title) => onRename(card.id, title)}
+        />
+        <button
+          type="button"
+          className={styles.action}
+          aria-label={archived ? `Restore ${card.title} to To Do` : `Mark ${card.title} as done`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onSetStatus(card.id, archived ? 'todo' : 'done')
+          }}
+        >
+          {archived ? 'Restore' : '✓ Done'}
+        </button>
+      </div>
       <div className={styles.meta}>
         <Badge tone={card.priority.toLowerCase() as 'high' | 'medium' | 'low'}>{card.priority}</Badge>
         {card.dueDate && (
-          <span className={cx(styles.due, isOverdue(card) && styles.overdue)}>{formatDateOnly(card.dueDate)}</span>
+          <span className={cx(styles.due, overdue && styles.overdue)}>
+            {overdue && 'Overdue · '}
+            {formatDateOnly(card.dueDate)}
+          </span>
         )}
       </div>
     </article>

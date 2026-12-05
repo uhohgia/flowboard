@@ -37,3 +37,8 @@
   color: var(--color-text-muted);
   font: var(--type-small);
 }
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}

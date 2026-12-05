@@ -1,0 +1,31 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  gap: var(--space-3);
+}
+
+.search {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.priority {
+  flex: 0 0 160px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.count {
+  font: var(--type-caption);
+  color: var(--color-text-muted);
+}

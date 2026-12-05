@@ -1,3 +1,4 @@
+import type { BoardFile } from './lib/transfer'
 import { supabase } from './supabase'
 import type { Board, CardData, CardInput, Priority, Status } from './types'
 
@@ -70,6 +71,19 @@ export async function createBoard(name: string): Promise<Board> {
   return boardFromRow(data as BoardRow)
 }
 
+/** Create a new board from an exported file. Existing boards are never changed. */
+export async function importBoard(file: BoardFile): Promise<Board> {
+  const board = await createBoard(file.name)
+  if (file.cards.length === 0) return board
+  const rows = file.cards.map((c) => cardToRow({ ...c, id: crypto.randomUUID(), boardId: board.id }))
+  const { error } = await supabase.from('cards').insert(rows)
+  if (error) {
+    await supabase.from('boards').delete().eq('id', board.id) // don't leave a half-imported board behind
+    throw new Error(error.message)
+  }
+  return board
+}
+
 // ── Cards ─────────────────────────────────────────────────
 
 export async function fetchCards(boardId: string): Promise<CardData[]> {
@@ -98,6 +112,11 @@ export async function updateCardFields(id: string, input: CardInput): Promise<vo
       due_date: input.dueDate,
     })
     .eq('id', id)
+  check(error)
+}
+
+export async function updateCardTitle(id: string, title: string): Promise<void> {
+  const { error } = await supabase.from('cards').update({ title }).eq('id', id)
   check(error)
 }
 

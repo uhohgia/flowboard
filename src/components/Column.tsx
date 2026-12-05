@@ -11,15 +11,21 @@ interface Props {
   label: string
   cards: CardData[]
   draggingId: string | null
+  /** Number of cards in this column before filtering. */
+  total: number
+  filtering: boolean
   onAdd: (status: Status) => void
   onEdit: (card: CardData) => void
+  onRename: (id: string, title: string) => void
+  onSetStatus: (id: string, status: Status) => void
   onDragStart: (id: string) => void
   onDragEnd: () => void
   onDrop: (status: Status, beforeId: string | null) => void
 }
 
-export function Column({ id, label, cards, draggingId, onAdd, onEdit, onDragStart, onDragEnd, onDrop }: Props) {
+export function Column({ id, label, cards, draggingId, total, filtering, onAdd, onEdit, onRename, onSetStatus, onDragStart, onDragEnd, onDrop }: Props) {
   const [over, setOver] = useState(false)
+  const isArchive = id === 'done'
 
   const handleDragOver = (e: DragEvent) => {
     if (!draggingId) return
@@ -45,8 +51,8 @@ export function Column({ id, label, cards, draggingId, onAdd, onEdit, onDragStar
     >
       <header className={styles.header}>
         <h2 className={styles.heading}>{label}</h2>
-        <span className={styles.count} aria-label={`${cards.length} cards`}>
-          {cards.length}
+        <span className={styles.count} aria-label={filtering ? `${cards.length} of ${total} cards` : `${total} cards`}>
+          {filtering ? `${cards.length} of ${total}` : total}
         </span>
       </header>
 
@@ -57,6 +63,8 @@ export function Column({ id, label, cards, draggingId, onAdd, onEdit, onDragStar
             card={card}
             isDragging={draggingId === card.id}
             onEdit={onEdit}
+            onRename={onRename}
+            onSetStatus={onSetStatus}
             onDragStart={onDragStart}
             onDragEnd={() => {
               setOver(false)
@@ -68,12 +76,16 @@ export function Column({ id, label, cards, draggingId, onAdd, onEdit, onDragStar
             }}
           />
         ))}
-        {cards.length === 0 && <EmptyState icon={upload24}>Drop a card here or add one below</EmptyState>}
+        {cards.length === 0 && (
+          <EmptyState icon={upload24}>{filtering ? 'No matching cards' : isArchive ? 'Cards marked done land here' : 'Drop a card here or add one below'}</EmptyState>
+        )}
       </div>
 
-      <Button variant="subtle" icon={plus16} onClick={() => onAdd(id)}>
-        Add card
-      </Button>
+      {!isArchive && (
+        <Button variant="subtle" icon={plus16} onClick={() => onAdd(id)}>
+          Add card
+        </Button>
+      )}
     </section>
   )
 }

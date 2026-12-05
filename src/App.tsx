@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { useRoute } from './lib/route'
+import { clearBoardCache } from './lib/cache'
 import { AuthForm } from './components/AuthForm'
 import { BoardView } from './components/BoardView'
 import { Dashboard } from './components/Dashboard'
@@ -17,7 +18,10 @@ export default function App() {
       setSession(data.session)
       setReady(true)
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT') clearBoardCache()
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
