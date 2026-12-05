@@ -78,6 +78,11 @@ export function discovery(siteUrl: string | undefined): Plugin {
   }
 }
 
+/** `VITE_SITE_URL` if set, otherwise the production domain Vercel provides while building. */
+export function siteAddress(configured: string | undefined, vercelDomain: string | undefined): string | undefined {
+  return configured || (vercelDomain ? `https://${vercelDomain}` : undefined)
+}
+
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // https://vite.dev/config/
@@ -86,7 +91,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Two real pages (the showcase at `/`, the app at `/app/`), so unknown paths aren't served as the app.
     appType: 'mpa',
-    plugins: [react(), contentSecurityPolicy(env.VITE_SUPABASE_URL), discovery(env.VITE_SITE_URL)],
+    plugins: [react(), contentSecurityPolicy(env.VITE_SUPABASE_URL), discovery(siteAddress(env.VITE_SITE_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL))],
     build: { rolldownOptions: { input: { site: page('index.html'), app: page('app/index.html') } } },
   }
 })

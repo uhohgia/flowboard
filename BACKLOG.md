@@ -26,7 +26,7 @@
 - [ ] App landmarks and headings: `main` on sign-in and loading screens, board `h1` inside it, headings on board tiles.
 - [ ] Load `Dashboard` and `BoardView` on demand; split third-party code into its own cacheable file.
 - [ ] Delete the unused `public/icons.svg`.
-- [ ] Host rules for caching, compression, a 404 page and frame protection (after choosing a host).
+- [ ] A custom 404 page. (Caching and frame protection are set in `vercel.json`.)
 
 ## Setup
 - [ ] The migrations don't replay cleanly on an empty project: sample cards from the first one block the second (see README workaround).

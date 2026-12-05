@@ -36,10 +36,13 @@ Public sign-up is turned off: this is a personal project, not a hosted service.
 
 ## Build and deploy
 
-`npm run build` writes the site to `dist/`. Set `VITE_SITE_URL` to the public address first so the
-canonical URL, share image address and `sitemap.xml` are generated. After deploying, add
-`https://<your-site>/app/` to Supabase's allowed redirect URLs, and have your host block other sites
-from framing the pages.
+Vercel deploys the site from GitHub: pushes to `main` go to production, and other branches get preview
+deployments. `vercel.json` runs lint and tests before building, so a failing check stops the deployment
+and the previous version stays live.
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project. The canonical URL and
+`sitemap.xml` use Vercel's production domain unless you set `VITE_SITE_URL`. Add
+`https://<your-site>/app/` to Supabase's allowed redirect URLs.
 
 ## Tests
 
