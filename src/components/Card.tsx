@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useState, type DragEvent } from 'react'
 import type { CardData, Status } from '../types'
 import { cx } from '../lib/cx'
 import { describeDue } from '../lib/due'
@@ -27,13 +27,6 @@ export function Card({ card, isDragging, dropAbove, onEdit, onRename, onSetStatu
     onDragStart(card.id)
   }
 
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      onEdit(card)
-    }
-  }
-
   const due = card.dueDate ? describeDue(card) : null
   const overdue = due?.state === 'overdue'
   const archived = card.status === 'done'
@@ -42,10 +35,8 @@ export function Card({ card, isDragging, dropAbove, onEdit, onRename, onSetStatu
     <article
       className={cx(styles.card, overdue && styles.overdueCard, isDragging && styles.dragging, dropAbove && styles.dropAbove)}
       draggable={!renaming} // so the mouse can select text in the title input
-      tabIndex={0}
-      aria-label={`Edit ${card.title}${overdue ? ' (overdue)' : ''}`}
-      onClick={() => onEdit(card)}
-      onKeyDown={handleKeyDown}
+      aria-label={card.title}
+      onClick={() => onEdit(card)} // a mouse shortcut; the Edit button does the same
       onDragStart={handleDragStart}
       onDragEnd={onDragEnd}
       data-card-id={card.id}
@@ -58,6 +49,18 @@ export function Card({ card, isDragging, dropAbove, onEdit, onRename, onSetStatu
           onEditingChange={setRenaming}
           onRename={(title) => onRename(card.id, title)}
         />
+        <button
+          type="button"
+          className={styles.action}
+          aria-label={`Edit ${card.title}`}
+          data-card-edit
+          onClick={(e) => {
+            e.stopPropagation()
+            onEdit(card)
+          }}
+        >
+          Edit
+        </button>
         <button
           type="button"
           className={styles.action}

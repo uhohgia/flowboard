@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
+import { announce } from '../lib/announce'
 import { Alert, Button, Field, Input, Logo, Tabs } from './ui'
 import styles from './AuthForm.module.css'
 
@@ -24,6 +25,12 @@ export function AuthForm() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
 
+  /** Show a confirmation and read it out. */
+  const showInfo = (message: string) => {
+    setInfo(message)
+    announce(message)
+  }
+
   const changeMode = (next: Mode) => {
     setMode(next)
     setError(null)
@@ -45,7 +52,7 @@ export function AuthForm() {
         options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
       })
       if (error) setError(error.message)
-      else setInfo('Check your email for a sign-in link.')
+      else showInfo('Check your email for a sign-in link.')
     }
     setBusy(false)
   }
@@ -59,7 +66,7 @@ export function AuthForm() {
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
     if (error) setError(error.message)
-    else setInfo('Password reset email sent. Check your inbox.')
+    else showInfo('Password reset email sent. Check your inbox.')
   }
 
   return (

@@ -77,3 +77,7 @@
     flex-direction: column;
   }
 }
+
+.withToasts {
+  padding-bottom: 220px;
+}

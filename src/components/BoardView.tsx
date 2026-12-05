@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { COLUMNS, type Board, type CardData, type CardInput, type Status } from '../types'
 import { supabase } from '../supabase'
 import { deleteCard, fetchBoard, fetchCards, insertCard, moveCard, updateCardFields, updateCardTitle } from '../db'
 import { dashboardHref } from '../lib/route'
+import { announce } from '../lib/announce'
 import { downloadBoard } from '../lib/transfer'
 import { readBoardCache, removeBoardCache, writeBoardCache } from '../lib/cache'
 import { isFiltering, matchesFilter, NO_FILTER } from '../lib/filter'
 import { isOverdue } from '../lib/due'
 import { friendlyError } from '../lib/errors'
 import { sortColumn } from '../lib/sort'
+import { cx } from '../lib/cx'
 import { readViewPrefs, writeViewPrefs, type ViewPrefs } from '../lib/viewPrefs'
 import { useSaveQueue } from '../lib/useSaveQueue'
 import { Alert, Button, Skeleton, SubNavbar } from './ui'
@@ -26,6 +28,19 @@ type UndoToast =
 type ModalState = { mode: 'create'; status: Status } | { mode: 'edit'; card: CardData } | null
 
 const GAP = 1000
+/** Older undo toasts wait behind the newest ones so they don't cover the board. */
+const VISIBLE_TOASTS = 3
+const UNDO_HINT = 'Undo is available at the end of the page.'
+
+const columnLabel = (status: Status) => COLUMNS.find((c) => c.id === status)?.label ?? status
+
+/** A position that puts a card at `index` within `others` (a column in order, without that card). */
+function positionAt(others: CardData[], index: number): number {
+  if (others.length === 0) return GAP
+  if (index <= 0) return others[0].position - GAP
+  if (index >= others.length) return others[others.length - 1].position + GAP
+  return (others[index - 1].position + others[index].position) / 2
+}
 
 export function BoardView({ boardId }: { boardId: string }) {
   const [cached] = useState(() => readBoardCache(boardId))
@@ -92,6 +107,42 @@ export function BoardView({ boardId }: { boardId: string }) {
 
   const { failures, retrying, save, retry, dismiss } = useSaveQueue(reload)
 
+  useEffect(() => {
+    if (!loading) return
+    announce('Loading board')
+    return () => announce('Board loaded')
+  }, [loading])
+
+  const wasRetrying = useRef(false)
+  useEffect(() => {
+    if (retrying) announce('Saving…')
+    else if (wasRetrying.current && failures.length === 0) announce('Changes saved')
+    wasRetrying.current = retrying
+  }, [retrying, failures.length])
+
+  // Where to put focus once the screen has updated, for when the focused control moved or vanished.
+  const focusNext = useRef<{ cardId?: string; column: Status } | null>(null)
+  useEffect(() => {
+    const next = focusNext.current
+    if (!next) return
+    focusNext.current = null
+    const find = (selector: string) => document.querySelector<HTMLElement>(selector)
+    const target =
+      (next.cardId && find(`[data-card-id="${next.cardId}"] [data-card-edit]`)) ||
+      find(`[data-testid="column-${next.column}"] [data-add-card]`) ||
+      find('[data-add-card]') // the Archive has no Add button
+    target?.focus()
+  })
+
+  const columnOf = (status: Status) => cards.filter((c) => c.status === status).sort((a, b) => a.position - b.position)
+
+  /** Where focus should go when a card leaves its column: its neighbor, if it has one. */
+  const neighborOf = (card: CardData) => {
+    const column = sortColumn(cards.filter((c) => c.status === card.status && matchesFilter(c, filter)), sort, card.status === 'done')
+    const i = column.findIndex((c) => c.id === card.id)
+    return (column[i + 1] ?? column[i - 1])?.id
+  }
+
   const closeModal = () => setModal(null)
 
   const endOf = (status: Status) => cards.reduce((max, c) => (c.status === status ? Math.max(max, c.position) : max), 0) + GAP
@@ -111,6 +162,7 @@ export function BoardView({ boardId }: { boardId: string }) {
     if (modal.mode === 'create') {
       const card: CardData = { ...input, id: crypto.randomUUID(), boardId, status, position: endOf(status) }
       addCard(card)
+      announce(`Added ${card.title} to ${columnLabel(status)}`)
       // Don't let an active filter hide the card that was just added.
       if (!matchesFilter(card, filter)) changeView({ filter: NO_FILTER })
     } else {
@@ -120,6 +172,8 @@ export function BoardView({ boardId }: { boardId: string }) {
       setCards((prev) => prev.map((c) => (c.id === id ? { ...c, ...input, ...move } : c)))
       const touches = ['title', 'details', ...(move ? ['place'] : [])]
       save({ cardId: id, touches, run: () => updateCardFields(id, input, move) })
+      announce(move ? `Saved ${input.title} and moved it to ${columnLabel(status)}` : `Saved ${input.title}`)
+      focusNext.current = { cardId: id, column: modal.card.status }
     }
     closeModal()
   }
@@ -140,6 +194,8 @@ export function BoardView({ boardId }: { boardId: string }) {
     if (!card) return
     applyMove(id, status, endOf(status))
     offerUndo({ id: crypto.randomUUID(), kind: 'move', card, to: status })
+    announce(`${card.title} moved to ${columnLabel(status)}. ${UNDO_HINT}`)
+    focusNext.current = { cardId: id, column: card.status }
   }
 
   const handleDelete = (id: string) => {
@@ -148,6 +204,8 @@ export function BoardView({ boardId }: { boardId: string }) {
     setCards((prev) => prev.filter((c) => c.id !== id))
     save({ cardId: id, touches: ['exists'], run: () => deleteCard(id) })
     offerUndo({ id: crypto.randomUUID(), kind: 'delete', card })
+    announce(`Deleted ${card.title}. ${UNDO_HINT}`)
+    focusNext.current = { cardId: neighborOf(card), column: card.status }
     setModal(null)
   }
 
@@ -165,7 +223,23 @@ export function BoardView({ boardId }: { boardId: string }) {
       // Skipped if the card has been moved again since.
       applyMove(toast.card.id, toast.card.status, toast.card.position)
     }
+    announce(`Undone. ${toast.card.title} is back in ${columnLabel(toast.card.status)}`)
+    focusNext.current = { cardId: toast.card.id, column: toast.card.status }
     dismissToast(toast.id)
+  }
+
+  const handleDismiss = (toast: UndoToast) => {
+    focusNext.current = { cardId: toast.kind === 'move' ? toast.card.id : undefined, column: toast.card.status }
+    dismissToast(toast.id)
+  }
+
+  /** Move a card one place within its column. */
+  const handleStep = (id: string, step: -1 | 1) => {
+    const card = cards.find((c) => c.id === id)
+    if (!card) return
+    const column = columnOf(card.status)
+    const index = column.findIndex((c) => c.id === id) + step
+    applyMove(id, card.status, positionAt(column.filter((c) => c.id !== id), index))
   }
 
   const handleDrop = (status: Status, beforeId: string | null) => {
@@ -177,26 +251,19 @@ export function BoardView({ boardId }: { boardId: string }) {
 
     // The Archive and sorted columns have a fixed order, so only a change of column matters there.
     if (status === 'done' || sort !== 'manual') {
-      if (card.status !== status) applyMove(id, status, endOf(status))
-      return
-    }
-
-    const column = cards.filter((c) => c.status === status && c.id !== id).sort((a, b) => a.position - b.position)
-    const idx = beforeId ? column.findIndex((c) => c.id === beforeId) : -1
-    let position: number
-    if (idx === -1) {
-      position = (column.length ? column[column.length - 1].position : 0) + GAP
+      if (card.status === status) return
+      applyMove(id, status, endOf(status))
     } else {
-      const next = column[idx].position
-      position = idx === 0 ? next - GAP : (column[idx - 1].position + next) / 2
+      const others = columnOf(status).filter((c) => c.id !== id)
+      const index = beforeId ? others.findIndex((c) => c.id === beforeId) : -1
+      applyMove(id, status, positionAt(others, index === -1 ? others.length : index))
     }
-
-    applyMove(id, status, position)
+    announce(`${card.title} moved to ${columnLabel(status)}`)
   }
 
   if (loading) {
     return (
-      <div className={styles.page} role="status" aria-label="Loading board">
+      <div className={styles.page} aria-busy="true">
         <div className={styles.main}>
           <div className={styles.columns}>
             {COLUMNS.map((col) => (
@@ -232,9 +299,14 @@ export function BoardView({ boardId }: { boardId: string }) {
   const visible = cards.filter((c) => matchesFilter(c, filter))
   const open = cards.filter((c) => c.status !== 'done').length
   const overdue = cards.filter(isOverdue).length
+  const undoable = toasts.filter(stillApplies).slice(-VISIBLE_TOASTS)
+
+  const editing = modal?.mode === 'edit' ? cards.find((c) => c.id === modal.card.id) : undefined
+  const editingColumn = editing ? columnOf(editing.status) : []
 
   return (
-    <div className={styles.page}>
+    // Extra space at the bottom keeps undo toasts from covering the last cards.
+    <div className={cx(styles.page, undoable.length > 0 && styles.withToasts)}>
       <SubNavbar title={board.name} detail={`${open} open${overdue ? ` · ${overdue} overdue` : ''}`} />
 
       <main className={styles.main}>
@@ -303,12 +375,12 @@ export function BoardView({ boardId }: { boardId: string }) {
       </main>
 
       <ToastRegion>
-        {toasts.filter(stillApplies).map((t) => (
+        {undoable.map((t) => (
           <Toast
             key={t.id}
             message={`${t.kind === 'delete' ? 'Deleted' : t.to === 'done' ? 'Archived' : 'Restored'} “${t.card.title}”`}
             onUndo={() => handleUndo(t)}
-            onDismiss={() => dismissToast(t.id)}
+            onDismiss={() => handleDismiss(t)}
           />
         ))}
       </ToastRegion>
@@ -319,6 +391,14 @@ export function BoardView({ boardId }: { boardId: string }) {
           initialStatus={modal.mode === 'edit' ? modal.card.status : modal.status}
           onSave={handleSave}
           onDelete={handleDelete}
+          order={
+            editing && {
+              index: editingColumn.findIndex((c) => c.id === editing.id),
+              count: editingColumn.length,
+              sortedByHand: sort === 'manual',
+              move: (step) => handleStep(editing.id, step),
+            }
+          }
           onClose={closeModal}
         />
       )}

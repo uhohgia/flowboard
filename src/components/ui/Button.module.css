@@ -76,3 +76,9 @@
 .link:hover:not(:disabled) {
   text-decoration: underline;
 }
+
+.button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+  text-decoration: none;
+}

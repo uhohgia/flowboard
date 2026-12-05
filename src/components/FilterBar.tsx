@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { PRIORITIES, type Priority } from '../types'
+import { announce } from '../lib/announce'
 import { isFiltering, NO_FILTER, type CardFilter } from '../lib/filter'
 import { SORTS, type Sort } from '../lib/sort'
 import { Button, Input, Select } from './ui'
@@ -14,9 +16,28 @@ interface Props {
 }
 
 export function FilterBar({ filter, shown, total, sort, onChange, onSortChange }: Props) {
+  const filtering = isFiltering(filter)
+  const wasFiltering = useRef(false)
+  const searchBox = useRef<HTMLDivElement>(null)
+
+  // Read out the result count once typing pauses.
+  useEffect(() => {
+    if (!filtering && !wasFiltering.current) return
+    const t = setTimeout(() => {
+      wasFiltering.current = filtering
+      announce(filtering ? `Showing ${shown} of ${total} cards` : `Filters cleared. Showing all ${total} cards`)
+    }, 500)
+    return () => clearTimeout(t)
+  }, [filtering, filter, shown, total])
+
+  const clear = () => {
+    onChange(NO_FILTER)
+    searchBox.current?.querySelector('input')?.focus() // this button is about to disappear
+  }
+
   return (
     <div className={styles.bar} role="search">
-      <div className={styles.search}>
+      <div className={styles.search} ref={searchBox}>
         <Input
           compact
           type="search"
@@ -58,12 +79,12 @@ export function FilterBar({ filter, shown, total, sort, onChange, onSortChange }
         />
         Overdue only
       </label>
-      {isFiltering(filter) && (
+      {filtering && (
         <>
-          <span className={styles.count} role="status">
+          <span className={styles.count}>
             Showing {shown} of {total}
           </span>
-          <Button variant="link" onClick={() => onChange(NO_FILTER)}>
+          <Button variant="link" onClick={clear}>
             Clear filters
           </Button>
         </>

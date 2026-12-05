@@ -22,3 +22,12 @@
   display: flex;
   gap: var(--space-3);
 }
+
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--type-small);
+  letter-spacing: var(--tracking-sm);
+}

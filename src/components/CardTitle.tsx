@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './CardTitle.module.css'
 
 interface Props {
@@ -13,6 +13,15 @@ export function CardTitle({ title, editing, onEditingChange, onRename }: Props) 
   const [draft, setDraft] = useState(title)
   // Guards against a second commit from the blur that can follow Enter or Escape.
   const open = useRef(false)
+
+  // After Enter or Escape the input disappears, so put focus back on the title.
+  const button = useRef<HTMLButtonElement>(null)
+  const refocus = useRef(false)
+  useEffect(() => {
+    if (editing || !refocus.current) return
+    refocus.current = false
+    button.current?.focus()
+  }, [editing])
 
   const start = () => {
     setDraft(title)
@@ -45,12 +54,14 @@ export function CardTitle({ title, editing, onEditingChange, onRename }: Props) 
             if (e.nativeEvent.isComposing) return
             if (e.key === 'Enter' || e.key === 'Escape') {
               e.preventDefault()
+              refocus.current = true
               finish(e.key === 'Enter')
             }
           }}
         />
       ) : (
         <button
+          ref={button}
           type="button"
           className={styles.button}
           title="Click to rename"

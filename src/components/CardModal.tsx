@@ -10,10 +10,12 @@ interface Props {
   initialStatus: Status
   onSave: (input: CardInput, status: Status) => void
   onDelete?: (id: string) => void
+  /** Where the card sits in its column, for moving it without dragging. */
+  order?: { index: number; count: number; sortedByHand: boolean; move: (step: -1 | 1) => void }
   onClose: () => void
 }
 
-export function CardModal({ card, initialStatus, onSave, onDelete, onClose }: Props) {
+export function CardModal({ card, initialStatus, onSave, onDelete, order, onClose }: Props) {
   const [title, setTitle] = useState(card?.title ?? '')
   const [description, setDescription] = useState(card?.description ?? '')
   const [priority, setPriority] = useState<Priority>(card?.priority ?? 'Medium')
@@ -39,7 +41,7 @@ export function CardModal({ card, initialStatus, onSave, onDelete, onClose }: Pr
       <form className={styles.form} onSubmit={submit}>
         <Field label="Name">
           <Input
-            autoFocus
+            data-autofocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter card name..."
@@ -78,6 +80,32 @@ export function CardModal({ card, initialStatus, onSave, onDelete, onClose }: Pr
             <Input compact type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
           </Field>
         </div>
+
+        {/* Hidden once another column is picked, and in the Archive, which has a fixed order. */}
+        {order && status === initialStatus && status !== 'done' && (
+          <div className={styles.order}>
+            {order.sortedByHand ? (
+              <>
+                <span role="status">
+                  Position {order.index + 1} of {order.count}
+                </span>
+                {/* aria-disabled keeps focus on the button when the card reaches either end */}
+                <Button variant="link" aria-disabled={order.index === 0} onClick={() => order.index > 0 && order.move(-1)}>
+                  Move up
+                </Button>
+                <Button
+                  variant="link"
+                  aria-disabled={order.index === order.count - 1}
+                  onClick={() => order.index < order.count - 1 && order.move(1)}
+                >
+                  Move down
+                </Button>
+              </>
+            ) : (
+              <span>To reorder cards, set Sort to “My order”.</span>
+            )}
+          </div>
+        )}
 
         <div className={styles.footer}>
           {card && onDelete ? (

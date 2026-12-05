@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { Board } from '../types'
 import { createBoard, fetchBoards, fetchCardSummaries, importBoard, type CardSummary } from '../db'
+import { announce } from '../lib/announce'
 import { isOverdue } from '../lib/due'
 import { friendlyError } from '../lib/errors'
 import { BackupFileError, parseBoardFile } from '../lib/transfer'
@@ -36,6 +37,15 @@ export function Dashboard() {
       cancelled = true
     }
   }, [attempt])
+
+  useEffect(() => {
+    if (loading) announce('Loading boards')
+    else if (!loadError) announce('Boards loaded')
+  }, [loading, loadError])
+
+  useEffect(() => {
+    if (importing) announce('Restoring from backup')
+  }, [importing])
 
   const describe = (board: Board) => {
     if (!summaries) return { subtitle: `Created ${formatTimestamp(board.createdAt)}` }
@@ -92,7 +102,7 @@ export function Dashboard() {
         {error && <Alert tone="error">{error}</Alert>}
 
         {loading ? (
-          <div className={styles.grid} role="status" aria-label="Loading boards">
+          <div className={styles.grid} aria-busy="true">
             <Skeleton />
             <Skeleton />
             <Skeleton />

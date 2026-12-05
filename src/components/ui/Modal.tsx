@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { closeStrokeA, closeStrokeB } from '../../assets/icons'
 import { cx } from '../../lib/cx'
 import styles from './Modal.module.css'
@@ -15,28 +15,54 @@ interface ModalProps {
   children: ReactNode
 }
 
+/**
+ * A native modal dialog: focus stays inside, the page behind can't be reached, and focus goes back
+ * to where it was on close. Mark the field to focus first with `data-autofocus`.
+ */
 export function Modal({ title, onClose, size = 'sm', showClose = false, dirty = false, children }: ModalProps) {
   const titleId = useId()
-
-  const requestClose = useCallback(() => {
-    if (!dirty || window.confirm('Discard your unsaved changes?')) onClose()
-  }, [dirty, onClose])
+  const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose()
+    const dialog = ref.current
+    if (!dialog) return
+    const opener = document.activeElement as HTMLElement | null
+    dialog.showModal()
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    return () => {
+      dialog.close()
+      if (opener?.isConnected) opener.focus()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [requestClose])
+  }, [])
+
+  const requestClose = () => {
+    if (!dirty || window.confirm('Discard your unsaved changes?')) onClose()
+  }
 
   return (
-    <div className={styles.overlay} onMouseDown={(e) => {
-        if (e.target !== e.currentTarget) return
+    <dialog
+      ref={ref}
+      className={cx(styles.dialog, styles[size])}
+      aria-labelledby={titleId}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        e.preventDefault() // decide here, so unsaved changes are checked first
+        requestClose()
+      }}
+      onCancel={(e) => {
         e.preventDefault()
         requestClose()
-      }}>
-      <div className={cx(styles.panel, styles[size])} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      }}
+      onClose={() => {
+        if (!ref.current?.open) onClose() // closed by the browser itself
+      }}
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return // only the backdrop, not the panel
+        e.preventDefault()
+        requestClose()
+      }}
+    >
+      <div className={styles.panel}>
         <header className={styles.header}>
           <h2 id={titleId} className={styles.title}>
             {title}
@@ -50,7 +76,7 @@ export function Modal({ title, onClose, size = 'sm', showClose = false, dirty = 
         </header>
         {children}
       </div>
-    </div>
+    </dialog>
   )
 }
 

@@ -111,7 +111,7 @@ export function Column(props: Props) {
       )}
 
       {!isArchive && (
-        <Button variant="subtle" icon={plus16} onClick={() => props.onAdd(id)}>
+        <Button variant="subtle" icon={plus16} data-add-card onClick={() => props.onAdd(id)}>
           Add card
         </Button>
       )}

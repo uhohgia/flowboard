@@ -30,7 +30,7 @@ export function CreateBoardModal({ onCreate, onClose }: Props) {
       <form className={styles.form} onSubmit={(e) => void submit(e)}>
         <Field label="Board name">
           <Input
-            autoFocus
+            data-autofocus
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Product Roadmap"
