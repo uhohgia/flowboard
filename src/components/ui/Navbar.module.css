@@ -74,3 +74,18 @@
   letter-spacing: var(--tracking-sm);
   color: var(--color-text-muted);
 }
+
+@media (max-width: 860px) {
+  .navbar {
+    padding: 0 var(--space-4);
+  }
+
+  .left {
+    gap: var(--space-4);
+  }
+
+  .sub {
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
+  }
+}

@@ -29,3 +29,18 @@
   font: var(--type-caption);
   color: var(--color-text-muted);
 }
+
+@media (max-width: 860px) {
+  .bar {
+    width: 100%;
+  }
+
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .priority {
+    flex: 1 1 140px;
+  }
+}

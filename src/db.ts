@@ -84,6 +84,25 @@ export async function importBoard(file: BoardFile): Promise<Board> {
   return board
 }
 
+export type CardSummary = Pick<CardData, 'boardId' | 'status' | 'dueDate'>
+
+/** Just enough of every card to count them per board. */
+export async function fetchCardSummaries(): Promise<CardSummary[]> {
+  const all: CardSummary[] = []
+  const page = 1000 // the server returns at most this many rows per request
+  for (let from = 0; ; from += page) {
+    const { data, error } = await supabase
+      .from('cards')
+      .select('board_id, status, due_date')
+      .order('id')
+      .range(from, from + page - 1)
+    check(error)
+    const rows = data as Pick<CardRow, 'board_id' | 'status' | 'due_date'>[]
+    all.push(...rows.map((r) => ({ boardId: r.board_id, status: r.status, dueDate: r.due_date })))
+    if (rows.length < page) return all
+  }
+}
+
 // ── Cards ─────────────────────────────────────────────────
 
 export async function fetchCards(boardId: string): Promise<CardData[]> {
@@ -102,7 +121,11 @@ export async function insertCard(card: CardData): Promise<void> {
   check(error)
 }
 
-export async function updateCardFields(id: string, input: CardInput): Promise<void> {
+export async function updateCardFields(
+  id: string,
+  input: CardInput,
+  move?: { status: Status; position: number },
+): Promise<void> {
   const { error } = await supabase
     .from('cards')
     .update({
@@ -110,6 +133,7 @@ export async function updateCardFields(id: string, input: CardInput): Promise<vo
       description: input.description,
       priority: input.priority,
       due_date: input.dueDate,
+      ...move,
     })
     .eq('id', id)
   check(error)

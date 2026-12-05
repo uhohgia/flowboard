@@ -33,12 +33,29 @@
   list-style: none;
 }
 
-.status {
-  color: var(--color-text-muted);
-  font: var(--type-small);
-}
-
 .actions {
   display: flex;
   gap: var(--space-3);
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .header,
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

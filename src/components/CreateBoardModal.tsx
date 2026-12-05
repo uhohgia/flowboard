@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { friendlyError } from '../lib/errors'
 import { Alert, Button, Field, Input, Modal, ModalActions } from './ui'
 import styles from './CreateBoardModal.module.css'
 
@@ -19,13 +20,13 @@ export function CreateBoardModal({ onCreate, onClose }: Props) {
     try {
       await onCreate(name.trim())
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create board')
+      setError(`The board couldn’t be created. ${friendlyError(err)}`)
       setBusy(false)
     }
   }
 
   return (
-    <Modal title="Create board" onClose={onClose}>
+    <Modal title="Create board" dirty={name.trim() !== ''} onClose={onClose}>
       <form className={styles.form} onSubmit={(e) => void submit(e)}>
         <Field label="Board name">
           <Input

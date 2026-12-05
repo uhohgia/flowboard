@@ -26,3 +26,8 @@
   letter-spacing: var(--tracking-sm);
   color: var(--color-text-muted);
 }
+
+.warning {
+  color: var(--color-danger);
+  font-weight: 600;
+}

@@ -42,7 +42,7 @@ function isText(value: unknown, min: number, max: number): value is string {
 
 function parseCard(raw: unknown, index: number): ImportedCard {
   const c = (raw ?? {}) as Record<string, unknown>
-  const fail = (field: string) => new Error(`Card ${index + 1} has a missing or invalid ${field}.`)
+  const fail = (field: string) => new BackupFileError(`Card ${index + 1} has a missing or invalid ${field}.`)
   const priority = PRIORITIES.find((p) => p === c.priority)
   const status = COLUMNS.find((col) => col.id === c.status)?.id
   if (!isText(c.title, 1, 120)) throw fail('title')
@@ -54,18 +54,20 @@ function parseCard(raw: unknown, index: number): ImportedCard {
   return { title: c.title, description: c.description, priority, dueDate: c.dueDate, status, position: c.position }
 }
 
-/** Parse and validate an exported board. Throws an Error with a message fit to show the user. */
+export class BackupFileError extends Error {}
+
+/** Parse and validate a backup file. Throws an Error with a message fit to show the user. */
 export function parseBoardFile(text: string): BoardFile {
   let data: Record<string, unknown> | null
   try {
     data = JSON.parse(text) as Record<string, unknown> | null
   } catch {
-    throw new Error('That file isn’t valid JSON.')
+    throw new BackupFileError('That file isn’t valid JSON.')
   }
   if (data?.app !== APP || data.version !== VERSION || !Array.isArray(data.cards)) {
-    throw new Error('That file isn’t a FlowBoard export.')
+    throw new BackupFileError('That file isn’t a FlowBoard backup.')
   }
-  if (!isText(data.name, 1, 80)) throw new Error('The board name is missing or too long.')
+  if (!isText(data.name, 1, 80)) throw new BackupFileError('The board name is missing or too long.')
   return { name: data.name, cards: data.cards.map(parseCard) }
 }
 

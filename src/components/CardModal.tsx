@@ -1,29 +1,41 @@
 import { useState, type FormEvent } from 'react'
-import { PRIORITIES, type CardData, type CardInput, type Priority } from '../types'
+import { COLUMNS, PRIORITIES, type CardData, type CardInput, type Priority, type Status } from '../types'
 import { Button, Field, Input, Modal, Select, Textarea } from './ui'
 import styles from './CardModal.module.css'
 
 interface Props {
   /** Card being edited, or null when creating a new one. */
   card: CardData | null
-  onSave: (input: CardInput) => void
+  /** Column preselected in the form. */
+  initialStatus: Status
+  onSave: (input: CardInput, status: Status) => void
   onDelete?: (id: string) => void
   onClose: () => void
 }
 
-export function CardModal({ card, onSave, onDelete, onClose }: Props) {
+export function CardModal({ card, initialStatus, onSave, onDelete, onClose }: Props) {
   const [title, setTitle] = useState(card?.title ?? '')
   const [description, setDescription] = useState(card?.description ?? '')
   const [priority, setPriority] = useState<Priority>(card?.priority ?? 'Medium')
   const [dueDate, setDueDate] = useState(card?.dueDate ?? '')
 
+  const [status, setStatus] = useState<Status>(initialStatus)
+  // Compared with the values the form opened with, so a live update elsewhere doesn't count as an edit.
+  const [initial] = useState({ title, description, priority, dueDate, status })
+  const dirty =
+    title !== initial.title ||
+    description !== initial.description ||
+    priority !== initial.priority ||
+    dueDate !== initial.dueDate ||
+    status !== initial.status
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    onSave({ title: title.trim(), description: description.trim(), priority, dueDate })
+    onSave({ title: title.trim(), description: description.trim(), priority, dueDate }, status)
   }
 
   return (
-    <Modal title={card ? 'Edit card' : 'New card'} size="md" showClose onClose={onClose}>
+    <Modal title={card ? 'Edit card' : 'New card'} size="md" showClose dirty={dirty} onClose={onClose}>
       <form className={styles.form} onSubmit={submit}>
         <Field label="Name">
           <Input
@@ -44,6 +56,15 @@ export function CardModal({ card, onSave, onDelete, onClose }: Props) {
           />
         </Field>
         <div className={styles.pair}>
+          <Field label="Column" labelStyle="caps">
+            <Select compact value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+              {COLUMNS.map((col) => (
+                <option key={col.id} value={col.id}>
+                  {col.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label="Priority" labelStyle="caps">
             <Select compact value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
               {PRIORITIES.map((p) => (

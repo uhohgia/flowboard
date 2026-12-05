@@ -1,5 +1,5 @@
 import type { CardData, Priority } from '../types'
-import { todayIso } from './format'
+import { isOverdue } from './due'
 
 export interface CardFilter {
   query: string
@@ -8,10 +8,6 @@ export interface CardFilter {
 }
 
 export const NO_FILTER: CardFilter = { query: '', priority: 'all', overdueOnly: false }
-
-export function isOverdue(card: CardData): boolean {
-  return card.status !== 'done' && !!card.dueDate && card.dueDate < todayIso()
-}
 
 export function isFiltering(f: CardFilter): boolean {
   return f.query.trim() !== '' || f.priority !== 'all' || f.overdueOnly

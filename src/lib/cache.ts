@@ -1,4 +1,5 @@
 import type { Board, CardData } from '../types'
+import { VIEW_PREFIX } from './viewPrefs'
 
 // A copy of each opened board, so it appears immediately after a refresh (or when the server
 // can't be reached). Supabase stays the source of truth and overwrites it on every load.
@@ -40,7 +41,7 @@ export function removeBoardCache(id: string): void {
 export function clearBoardCache(): void {
   try {
     Object.keys(localStorage)
-      .filter((key) => key.startsWith(PREFIX))
+      .filter((key) => key.startsWith(PREFIX) || key.startsWith(VIEW_PREFIX))
       .forEach((key) => localStorage.removeItem(key))
   } catch {
     // The cache is optional.

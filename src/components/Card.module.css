@@ -74,3 +74,32 @@
   color: var(--color-danger);
   font-weight: 600;
 }
+
+.card {
+  position: relative;
+}
+
+/* Insertion line, drawn in the gap so cards don't shift while dragging */
+.dropAbove::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 3px);
+  left: 0;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-caption);
+  color: var(--color-text-muted);
+}
+
+.soon {
+  color: var(--color-priority-medium);
+  font-weight: 600;
+}

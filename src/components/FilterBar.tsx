@@ -1,5 +1,6 @@
 import { PRIORITIES, type Priority } from '../types'
 import { isFiltering, NO_FILTER, type CardFilter } from '../lib/filter'
+import { SORTS, type Sort } from '../lib/sort'
 import { Button, Input, Select } from './ui'
 import styles from './FilterBar.module.css'
 
@@ -7,10 +8,12 @@ interface Props {
   filter: CardFilter
   shown: number
   total: number
+  sort: Sort
   onChange: (filter: CardFilter) => void
+  onSortChange: (sort: Sort) => void
 }
 
-export function FilterBar({ filter, shown, total, onChange }: Props) {
+export function FilterBar({ filter, shown, total, sort, onChange, onSortChange }: Props) {
   return (
     <div className={styles.bar} role="search">
       <div className={styles.search}>
@@ -34,6 +37,15 @@ export function FilterBar({ filter, shown, total, onChange }: Props) {
           {PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {p}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className={styles.priority}>
+        <Select compact aria-label="Sort cards" value={sort} onChange={(e) => onSortChange(e.target.value as Sort)}>
+          {SORTS.map((s) => (
+            <option key={s.id} value={s.id}>
+              Sort: {s.label}
             </option>
           ))}
         </Select>
