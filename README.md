@@ -41,9 +41,17 @@ canonical URL, share image address and `sitemap.xml` are generated. After deploy
 `https://<your-site>/app/` to Supabase's allowed redirect URLs, and have your host block other sites
 from framing the pages.
 
+## Tests
+
+Tests use Vitest and React Testing Library. Supabase is replaced by an in-memory fake
+(`src/test/fakeSupabase.ts`), no `.env` file is read and network requests are blocked, so tests never
+touch a real database. GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests and a build on every
+push to `main` and on every pull request.
+
 ## Scripts
 
 - `npm run dev` starts the development server
 - `npm run build` type-checks and builds
 - `npm run lint` lints
+- `npm test` runs the tests once (`npm run test:watch` reruns them as you edit)
 - `npm run preview` serves the built site

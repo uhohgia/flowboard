@@ -102,11 +102,17 @@ export function BoardView({ boardId }: { boardId: string }) {
 
   const { failures, retrying, save, retry, dismiss } = useSaveQueue(reload)
 
+  const announcedLoading = useRef(false)
   useEffect(() => {
-    if (!loading) return
-    announce('Loading board')
-    return () => announce('Board loaded')
-  }, [loading])
+    if (loading) {
+      announcedLoading.current = true
+      announce('Loading board')
+    } else if (announcedLoading.current && board) {
+      // Only after a successful load. Failures are announced by their error message.
+      announcedLoading.current = false
+      announce('Board loaded')
+    }
+  }, [loading, board])
 
   const wasRetrying = useRef(false)
   useEffect(() => {

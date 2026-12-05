@@ -7,7 +7,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
  * to this app and its Supabase project. Not applied in development, which needs inline scripts.
  * `frame-ancestors` can't be set from a page, so add it (or X-Frame-Options) at the web host.
  */
-function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
+export function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
   const api = supabaseUrl ? new URL(supabaseUrl).origin : ''
   const policy = [
     "default-src 'self'",
@@ -34,7 +34,7 @@ function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
  * Search and sharing files that depend on the public address, set with `VITE_SITE_URL`:
  * canonical and Open Graph addresses on the showcase page, `sitemap.xml` and `robots.txt`.
  */
-function discovery(siteUrl: string | undefined): Plugin {
+export function discovery(siteUrl: string | undefined): Plugin {
   const site = siteUrl ? new URL(siteUrl).origin : ''
   return {
     name: 'discovery',
