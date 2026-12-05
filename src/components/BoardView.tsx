@@ -13,6 +13,7 @@ import { sortColumn } from '../lib/sort'
 import { cx } from '../lib/cx'
 import { readViewPrefs, writeViewPrefs, type ViewPrefs } from '../lib/viewPrefs'
 import { useSaveQueue } from '../lib/useSaveQueue'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Alert, Button, Skeleton, SubNavbar } from './ui'
 import { Column } from './Column'
 import { CardModal } from './CardModal'
@@ -57,13 +58,7 @@ export function BoardView({ boardId }: { boardId: string }) {
 
   useEffect(() => writeViewPrefs(boardId, view), [boardId, view])
 
-  useEffect(() => {
-    if (!board) return
-    document.title = `${board.name} · FlowBoard`
-    return () => {
-      document.title = 'FlowBoard'
-    }
-  }, [board])
+  useDocumentTitle(board?.name)
 
   const reload = useCallback(async () => {
     try {

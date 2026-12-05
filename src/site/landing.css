@@ -1,0 +1,121 @@
+/* Public showcase page. Uses system fonts and no framework, so it loads fast. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--type-body);
+}
+
+.bar,
+main,
+footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.bar,
+.bar nav,
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.brand {
+  gap: var(--space-2);
+  font: var(--type-subheading);
+  text-decoration: none;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+.brand {
+  color: var(--color-text);
+}
+
+.button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+section {
+  margin-top: 48px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+}
+
+h2 {
+  font: var(--type-heading);
+}
+
+h3 {
+  margin: var(--space-6) 0 var(--space-1);
+  font: var(--type-subheading);
+}
+
+p {
+  max-width: 68ch;
+  margin: var(--space-3) 0 0;
+  color: #4b4b57;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.grid h3 {
+  margin-top: 0;
+}
+
+footer {
+  margin-top: 48px;
+  border-top: 1px solid var(--color-border);
+}

@@ -2,12 +2,170 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlowBoard</title>
+    <!-- Sends old board bookmarks and email sign-in links on to the app. -->
+    <script src="/forward.js" vite-ignore></script>
+    <title>FlowBoard: a private kanban board for tasks and due dates</title>
+    <meta name="description" content="FlowBoard is a personal kanban board with priorities, due dates, search, an archive and backups, built with React, TypeScript and Supabase." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FlowBoard" />
+    <meta property="og:title" content="FlowBoard: a private kanban board for tasks and due dates" />
+    <meta property="og:description" content="FlowBoard is a personal kanban board with priorities, due dates, search, an archive and backups, built with React, TypeScript and Supabase." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FlowBoard: a private kanban board for tasks and due dates" />
+    <meta name="twitter:description" content="FlowBoard is a personal kanban board with priorities, due dates, search, an archive and backups, built with React, TypeScript and Supabase." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/site/landing.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "FlowBoard",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web browser",
+      "description": "FlowBoard is a personal kanban board with priorities, due dates, search, an archive and backups, built with React, TypeScript and Supabase.",
+      "featureList": [
+        "Three clear columns",
+        "Due dates and priorities",
+        "Search, filter and sort",
+        "Quick editing and undo",
+        "Backups",
+        "Private by default"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is FlowBoard?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "FlowBoard is a web-based kanban board for organizing tasks into To Do, In Progress and Archive columns, with priorities and due dates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This is a private personal project and public sign-up is turned off. The source code is public on GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is FlowBoard built with?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The interface uses React and TypeScript and is built with Vite. Supabase provides the database, sign-in and live updates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who can see the boards?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the app, only the signed-in owner of a board can read or change it. The database enforces this with row level security."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export my data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each board can be downloaded as a JSON backup and restored as a new board."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="bar">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /> FlowBoard</a>
+      <nav aria-label="Main">
+        <a href="https://github.com/uhohgia/flowboard">Source on GitHub</a>
+        <a class="button" href="/app/">Sign in</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>FlowBoard, a private kanban board for staying on top of tasks</h1>
+        <p>
+          Organize work into boards and cards, see what is overdue at a glance, and keep your data to yourself.
+          FlowBoard is a personal project: public sign-up is turned off.
+        </p>
+        <img
+          class="shot"
+          src="/showcase-board.webp"
+          width="1800"
+          height="920"
+          fetchpriority="high"
+          alt="A FlowBoard board named Product launch, with sample cards in the To Do, In Progress and Archive columns, color-coded priority labels and one overdue card highlighted in red."
+        />
+      </section>
+
+      <section aria-labelledby="features">
+        <h2 id="features">Features</h2>
+        <ul class="grid">
+          <li>
+            <h3>Three clear columns</h3>
+            <p>Cards move through To Do, In Progress and Archive by dragging, with a button, or from the card form.</p>
+          </li>
+          <li>
+            <h3>Due dates and priorities</h3>
+            <p>High, Medium and Low labels are color coded. Overdue cards are highlighted in red, and cards due soon in amber.</p>
+          </li>
+          <li>
+            <h3>Search, filter and sort</h3>
+            <p>Find cards by keyword, priority or overdue status, and sort by your own order, due date or priority.</p>
+          </li>
+          <li>
+            <h3>Quick editing and undo</h3>
+            <p>Rename a card by clicking its title. Deleting, archiving and restoring can be undone.</p>
+          </li>
+          <li>
+            <h3>Backups</h3>
+            <p>Download any board as a JSON file, and restore it later as a new board.</p>
+          </li>
+          <li>
+            <h3>Private by default</h3>
+            <p>Database row level security limits each board and its cards to the account that owns them.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="built">
+        <h2 id="built">How it is built</h2>
+        <p>
+          FlowBoard is a React and TypeScript app built with Vite. Supabase provides the Postgres database,
+          sign-in and live updates. The <a href="https://github.com/uhohgia/flowboard">source code and database migrations</a> are public.
+        </p>
+      </section>
+
+      <section aria-labelledby="faq">
+        <h2 id="faq">Frequently asked questions</h2>
+        <h3>What is FlowBoard?</h3>
+        <p>FlowBoard is a web-based kanban board for organizing tasks into To Do, In Progress and Archive columns, with priorities and due dates.</p>
+        <h3>Can I create an account?</h3>
+        <p>No. This is a private personal project and public sign-up is turned off. The source code is public on GitHub.</p>
+        <h3>What is FlowBoard built with?</h3>
+        <p>The interface uses React and TypeScript and is built with Vite. Supabase provides the database, sign-in and live updates.</p>
+        <h3>Who can see the boards?</h3>
+        <p>In the app, only the signed-in owner of a board can read or change it. The database enforces this with row level security.</p>
+        <h3>Can I export my data?</h3>
+        <p>Yes. Each board can be downloaded as a JSON backup and restored as a new board.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>The screenshot shows sample data. <a href="/app/">Owner sign-in</a></p>
+    </footer>
   </body>
 </html>

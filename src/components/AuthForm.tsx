@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { announce } from '../lib/announce'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Alert, Button, Field, Input, Logo, Tabs } from './ui'
 import styles from './AuthForm.module.css'
 
@@ -17,7 +18,11 @@ const SUBMIT_LABEL: Record<Mode, string> = {
   magic: 'Send magic link',
 }
 
+/** Where email links should bring people back to. */
+const appUrl = () => `${window.location.origin}/app/`
+
 export function AuthForm() {
+  useDocumentTitle('Sign in')
   const [mode, setMode] = useState<Mode>('password')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -49,7 +54,7 @@ export function AuthForm() {
     } else {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
+        options: { emailRedirectTo: appUrl(), shouldCreateUser: false },
       })
       if (error) setError(error.message)
       else showInfo('Check your email for a sign-in link.')
@@ -64,7 +69,7 @@ export function AuthForm() {
       setError('Enter your email address first.')
       return
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl() })
     if (error) setError(error.message)
     else showInfo('Password reset email sent. Check your inbox.')
   }

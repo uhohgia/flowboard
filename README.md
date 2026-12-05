@@ -1,32 +1,49 @@
-# React + TypeScript + Vite
+# FlowBoard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A private, personal kanban board built with React, TypeScript, Vite and Supabase.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Boards with To Do, In Progress and Archive columns
+- Cards with descriptions, due dates and High, Medium or Low priority
+- Overdue and due-soon highlighting
+- Search, filters and sorting
+- Drag and drop, plus move buttons in the card form
+- Inline renaming and undo for delete, archive and restore
+- JSON backup and restore
+- Live updates, and a copy of opened boards kept in the browser while signed in
+- Row Level Security: only a board's owner can read or change it
 
-## React Compiler
+Public sign-up is turned off: this is a personal project, not a hosted service.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Pages
 
-## Expanding the Oxlint configuration
+| Path | What it is |
+| --- | --- |
+| `/` | Public showcase page (`index.html`) |
+| `/app/` | The app, behind sign-in and marked `noindex` (`app/index.html`) |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Run it with your own Supabase project
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
+3. Run the SQL files in `supabase/migrations` in filename order. On a new, empty project, run
+   `delete from public.cards;` after the first file: it adds sample cards that the second file
+   can't assign to a board.
+4. In Supabase, create your user under Authentication, turn off new sign-ups, and add
+   `http://localhost:5173/app/` to the allowed redirect URLs.
+5. `npm run dev`, then open http://localhost:5173/app/
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build and deploy
+
+`npm run build` writes the site to `dist/`. Set `VITE_SITE_URL` to the public address first so the
+canonical URL, share image address and `sitemap.xml` are generated. After deploying, add
+`https://<your-site>/app/` to Supabase's allowed redirect URLs, and have your host block other sites
+from framing the pages.
+
+## Scripts
+
+- `npm run dev` starts the development server
+- `npm run build` type-checks and builds
+- `npm run lint` lints
+- `npm run preview` serves the built site

@@ -21,3 +21,12 @@
 - [ ] 19. Respect reduced-motion settings.
 - [ ] Test: VoiceOver, keyboard walkthrough, 320px reflow, text spacing, 200% zoom, high contrast.
 - [ ] Enable the `jsx-a11y` lint plugin.
+
+## SEO and performance, priority 3 (deferred)
+- [ ] App landmarks and headings: `main` on sign-in and loading screens, board `h1` inside it, headings on board tiles.
+- [ ] Load `Dashboard` and `BoardView` on demand; split third-party code into its own cacheable file.
+- [ ] Delete the unused `public/icons.svg`.
+- [ ] Host rules for caching, compression, a 404 page and frame protection (after choosing a host).
+
+## Setup
+- [ ] The migrations don't replay cleanly on an empty project: sample cards from the first one block the second (see README workaround).

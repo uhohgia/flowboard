@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { Board } from '../types'
 import { createBoard, fetchBoards, fetchCardSummaries, importBoard, type CardSummary } from '../db'
 import { announce } from '../lib/announce'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { isOverdue } from '../lib/due'
 import { friendlyError } from '../lib/errors'
 import { BackupFileError, parseBoardFile } from '../lib/transfer'
@@ -13,6 +14,7 @@ import { CreateBoardModal } from './CreateBoardModal'
 import styles from './Dashboard.module.css'
 
 export function Dashboard() {
+  useDocumentTitle('My Boards')
   const [boards, setBoards] = useState<Board[]>([])
   const [summaries, setSummaries] = useState<CardSummary[] | null>(null)
   const [loading, setLoading] = useState(true)

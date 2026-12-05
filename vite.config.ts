@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
@@ -29,7 +30,63 @@ function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
   }
 }
 
+/**
+ * Search and sharing files that depend on the public address, set with `VITE_SITE_URL`:
+ * canonical and Open Graph addresses on the showcase page, `sitemap.xml` and `robots.txt`.
+ */
+function discovery(siteUrl: string | undefined): Plugin {
+  const site = siteUrl ? new URL(siteUrl).origin : ''
+  return {
+    name: 'discovery',
+    apply: 'build',
+    buildStart() {
+      if (!site) this.warn('VITE_SITE_URL is not set: leaving out the canonical URL, share image address and sitemap.')
+    },
+    transformIndexHtml(_html, ctx) {
+      if (!site || ctx.path !== '/index.html') return
+      const meta = (property: string, content: string) => ({
+        tag: 'meta',
+        attrs: { property, content },
+        injectTo: 'head' as const,
+      })
+      const image = `${site}/og-image.jpg`
+      return [
+        { tag: 'link', attrs: { rel: 'canonical', href: `${site}/` }, injectTo: 'head' },
+        meta('og:url', `${site}/`),
+        meta('og:image', image),
+        meta('og:image:width', '1200'),
+        meta('og:image:height', '630'),
+        meta('og:image:alt', 'FlowBoard, a private kanban board'),
+        { tag: 'meta', attrs: { name: 'twitter:image', content: image }, injectTo: 'head' },
+      ]
+    },
+    generateBundle() {
+      // `/app/` isn't disallowed on purpose: crawlers need to load it to see its `noindex`.
+      const robots = ['User-agent: *', 'Allow: /', ...(site ? ['', `Sitemap: ${site}/sitemap.xml`] : [])]
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` })
+      if (!site) return
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${site}/</loc></url>
+</urlset>
+`,
+      })
+    },
+  }
+}
+
+const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), contentSecurityPolicy(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL)],
-}))
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd())
+  return {
+    // Two real pages (the showcase at `/`, the app at `/app/`), so unknown paths aren't served as the app.
+    appType: 'mpa',
+    plugins: [react(), contentSecurityPolicy(env.VITE_SUPABASE_URL), discovery(env.VITE_SITE_URL)],
+    build: { rolldownOptions: { input: { site: page('index.html'), app: page('app/index.html') } } },
+  }
+})
