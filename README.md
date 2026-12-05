@@ -2,6 +2,8 @@
 
 A private, personal kanban board built with React, TypeScript, Vite and Supabase.
 
+Live site: https://flowboard-six-kappa.vercel.app
+
 ## Features
 
 - Boards with To Do, In Progress and Archive columns
