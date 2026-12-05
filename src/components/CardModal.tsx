@@ -43,7 +43,12 @@ export function CardModal({ card, initialStatus, onSave, onDelete, order, onClos
           <Input
             data-autofocus
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              const { value } = e.target
+              // `required` accepts spaces, but the name is trimmed on save and can't be blank.
+              e.target.setCustomValidity(value && !value.trim() ? 'Enter a name, not just spaces.' : '')
+              setTitle(value)
+            }}
             placeholder="Enter card name..."
             required
             maxLength={120}
