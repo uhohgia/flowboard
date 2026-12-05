@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Secrets and keys: never commit these (.env.example holds placeholders only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel
+supabase/.temp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
