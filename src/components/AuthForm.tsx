@@ -3,18 +3,17 @@ import { supabase } from '../supabase'
 import { Alert, Button, Field, Input, Logo, Tabs } from './ui'
 import styles from './AuthForm.module.css'
 
-type Mode = 'password' | 'magic' | 'signup'
+// No sign-up: accounts are managed by the project owner in Supabase.
+type Mode = 'password' | 'magic'
 
 const TABS = [
   { id: 'password', label: 'Password' },
   { id: 'magic', label: 'Magic link' },
-  { id: 'signup', label: 'Sign up' },
 ] as const satisfies ReadonlyArray<{ id: Mode; label: string }>
 
 const SUBMIT_LABEL: Record<Mode, string> = {
   password: 'Sign in',
   magic: 'Send magic link',
-  signup: 'Sign up',
 }
 
 export function AuthForm() {
@@ -40,17 +39,13 @@ export function AuthForm() {
     if (mode === 'password') {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setError(error.message)
-    } else if (mode === 'magic') {
+    } else {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
       })
       if (error) setError(error.message)
       else setInfo('Check your email for a sign-in link.')
-    } else {
-      const { data, error } = await supabase.auth.signUp({ email, password })
-      if (error) setError(error.message)
-      else if (!data.session) setInfo('Check your email to confirm your account, then sign in.')
     }
     setBusy(false)
   }
@@ -73,7 +68,7 @@ export function AuthForm() {
         <Logo size="lg" />
         <h1 className={styles.title}>FlowBoard</h1>
         <p className={styles.subtitle}>
-          {mode === 'signup' ? 'Create an account to get started' : 'Sign in to manage your boards'}
+          Sign in to manage your boards
         </p>
       </div>
 
@@ -98,8 +93,7 @@ export function AuthForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                minLength={6}
-                autoComplete={mode === 'password' ? 'current-password' : 'new-password'}
+                autoComplete="current-password"
               />
             </Field>
           )}

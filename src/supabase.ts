@@ -7,4 +7,5 @@ if (!url || !key) {
   throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY. See .env.example.')
 }
 
-export const supabase = createClient(url, key)
+// PKCE keeps session tokens out of email-link URLs. Links must be opened in the browser that requested them.
+export const supabase = createClient(url, key, { auth: { flowType: 'pkce' } })

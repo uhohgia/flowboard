@@ -37,7 +37,24 @@ export function removeBoardCache(id: string): void {
   }
 }
 
-/** Called on sign-out so the next person using this browser can't see saved boards. */
+const OWNER_KEY = 'flowboard:owner'
+
+/**
+ * Call whenever the signed-in user is known, before showing anything. Saved data is erased when
+ * nobody is signed in (signed out, expired session) or when a different account takes over.
+ */
+export function claimBoardCache(userId: string | null): void {
+  try {
+    if (userId && localStorage.getItem(OWNER_KEY) === userId) return
+    clearBoardCache()
+    if (userId) localStorage.setItem(OWNER_KEY, userId)
+    else localStorage.removeItem(OWNER_KEY)
+  } catch {
+    // The cache is optional.
+  }
+}
+
+/** Called so the next person using this browser can't see saved boards. */
 export function clearBoardCache(): void {
   try {
     Object.keys(localStorage)
